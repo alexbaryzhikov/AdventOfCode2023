@@ -1,0 +1,36 @@
+[
+  {
+    "label": "C/C++: Build debug",
+    "command": "/usr/bin/clang++",
+    "args": [
+      "-std=c++23",
+      "-Wall",
+      "-pedantic",
+      "-fcolor-diagnostics",
+      "-fansi-escape-codes",
+      "-g",
+      "$ZED_FILE",
+      "-o",
+      "$ZED_WORKTREE_ROOT/build/$ZED_STEM"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "C/C++: Build optimized",
+    "command": "/usr/bin/clang++",
+    "args": [
+      "-std=c++23",
+      "-O3",
+      "$ZED_FILE",
+      "-o",
+      "$ZED_WORKTREE_ROOT/build/$ZED_STEM"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  }
+]

@@ -29,6 +29,10 @@ struct Grid {
         return p.x >= 0 && p.x < width() && p.y >= 0 && p.y < height();
     }
 
+    int index(Position p) const {
+        return p.x + p.y * width();
+    }
+
     class iterator {
         size_t width;
         size_t height;
@@ -68,12 +72,12 @@ struct Grid {
             return !(*this == o);
         }
 
-        Position operator*() const {
+        reference operator*() const {
             return pos;
         }
 
-        Position& operator*() {
-            return pos;
+        pointer operator->() const {
+            return &pos;
         }
     };
 

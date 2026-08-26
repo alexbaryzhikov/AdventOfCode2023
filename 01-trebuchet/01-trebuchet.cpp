@@ -16,7 +16,7 @@ int part1(std::vector<std::string>& input) {
     return result;
 }
 
-int get_digit(std::string_view sv) {
+int readDigit(std::string_view sv) {
     static constexpr std::string_view words[] = {
         "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
     };
@@ -28,7 +28,7 @@ int get_digit(std::string_view sv) {
 
 int digit_at(std::string_view sv, size_t i) {
     if (isdigit(sv[i])) return sv[i] - '0';
-    return get_digit(sv.substr(i));
+    return readDigit(sv.substr(i));
 }
 
 int part2(std::vector<std::string>& input) {

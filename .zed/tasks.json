@@ -4,6 +4,7 @@
     "command": "/usr/bin/clang++",
     "args": [
       "-std=c++23",
+      "-I/opt/homebrew/include",
       "-Wall",
       "-pedantic",
       "-fcolor-diagnostics",
@@ -23,6 +24,7 @@
     "command": "/usr/bin/clang++",
     "args": [
       "-std=c++23",
+      "-I/opt/homebrew/include",
       "-O3",
       "$ZED_FILE",
       "-o",

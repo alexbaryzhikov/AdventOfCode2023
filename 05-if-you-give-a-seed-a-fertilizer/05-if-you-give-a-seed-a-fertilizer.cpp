@@ -90,43 +90,42 @@ int64_t part1(Input& input) {
     return minLocation;
 }
 
-// Contract: `rangeMaps` are sorted and non-overlapping.
-void mapRange(std::vector<RangeMap>& rangeMaps, Range& range, std::vector<Range>& ranges) {
-    int64_t cur = range.start;
-    for (RangeMap& rangeMap : rangeMaps) {
-        if (rangeMap.src + rangeMap.len < range.start) continue;
-        if (rangeMap.src >= range.start + range.len) break;
-        if (cur < rangeMap.src) {
-            ranges.push_back({cur, rangeMap.src - cur});
-            cur = rangeMap.src;
-        }
-        int64_t start = std::max(cur, rangeMap.src);
-        int64_t end = std::min(range.start + range.len, rangeMap.src + rangeMap.len);
+void mapRanges(SeedMap& seedMap, std::vector<Range>& ranges) {
+    std::vector<Range> availableRanges = std::move(ranges);
+    for (RangeMap& rangeMap : seedMap.rangeMaps) {
+        int64_t srcStart = rangeMap.src;
+        int64_t srcEnd = rangeMap.src + rangeMap.len;
         int64_t offset = rangeMap.dst - rangeMap.src;
-        ranges.push_back({start + offset, end - start});
-        cur = end;
-    }
-    if (cur < range.start + range.len) {
-        ranges.push_back({cur, range.start + range.len - cur});
-    }
-}
-
-void mapRanges(std::vector<SeedMap>& seedMaps, std::vector<Range>& ranges) {
-    for (SeedMap& seedMap : seedMaps) {
-        std::vector<Range> mappedRanges;
-        for (Range& range : ranges) {
-            mapRange(seedMap.rangeMaps, range, mappedRanges);
+        std::vector<Range> unmappedRanges;
+        for (Range& range : availableRanges) {
+            int64_t rangeStart = range.start;
+            int64_t rangeEnd = range.start + range.len;
+            int64_t overlapStart = std::max(rangeStart, srcStart);
+            int64_t overlapEnd = std::min(rangeEnd, srcEnd);
+            int64_t overlapLeftBound = std::min(rangeEnd, srcStart);
+            int64_t overlapRightBound = std::max(rangeStart, srcEnd);
+            if (overlapStart < overlapEnd) {
+                ranges.emplace_back(overlapStart + offset, overlapEnd - overlapStart);
+            }
+            if (rangeStart < overlapLeftBound) {
+                unmappedRanges.emplace_back(rangeStart, overlapLeftBound - rangeStart);
+            }
+            if (overlapRightBound < rangeEnd) {
+                unmappedRanges.emplace_back(overlapRightBound, rangeEnd - overlapRightBound);
+            }
         }
-        std::swap(ranges, mappedRanges);
+        std::swap(availableRanges, unmappedRanges);
     }
 }
 
 int64_t part2(Input& input) {
     std::vector<Range> ranges;
     for (int64_t i = 0; i + 1 < input.seeds.size(); i += 2) {
-        ranges.push_back({input.seeds[i], input.seeds[i + 1]});
+        ranges.emplace_back(input.seeds[i], input.seeds[i + 1]);
     }
-    mapRanges(input.seedMaps, ranges);
+    for (SeedMap& seedMap : input.seedMaps) {
+        mapRanges(seedMap, ranges);
+    }
     int64_t minLocation = std::numeric_limits<int64_t>::max();
     for (Range& range : ranges) {
         minLocation = std::min(minLocation, range.start);

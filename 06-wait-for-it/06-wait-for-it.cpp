@@ -1,6 +1,8 @@
+#include <algorithm>
 #include <cstdint>
 #include <iostream>
 #include <istream>
+#include <ranges>
 #include <sstream>
 #include <string>
 #include <unistd.h>
@@ -25,12 +27,16 @@ std::istream& operator>>(std::istream& is, std::vector<Race>& input) {
     return is;
 }
 
+bool wins(Race race, int64_t t) {
+    return t * (race.time - t) > race.distance;
+}
+
 int part1(std::vector<Race>& input) {
     int result = 1;
     for (Race race : input) {
         int winCount = 0;
         for (int t = 0; t <= race.time; ++t) {
-            winCount += t * (race.time - t) > race.distance;
+            winCount += wins(race, t);
         }
         result *= winCount;
     }
@@ -48,12 +54,10 @@ Race merge(std::vector<Race>& input) {
 }
 
 int64_t part2(std::vector<Race>& input) {
-    int64_t result = 0;
     Race race = merge(input);
-    for (int64_t t = 0; t < race.time; ++t) {
-        result += t * (race.time - t) > race.distance;
-    }
-    return result;
+    auto ts = std::views::iota(int64_t(0), race.time / 2 + 1);
+    auto it = std::ranges::partition_point(ts, [&race](int64_t t) { return !wins(race, t); });
+    return it == ts.end() ? 0 : race.time - *it * 2 + 1;
 }
 
 int main() {
